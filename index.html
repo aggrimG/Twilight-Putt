@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Twilight Putt — Mini Golf</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="hud-card stats-card">
+          <div id="hud-level-title" class="course-title">Hole 1 of 5 · Twisted Skyway</div>
+          <div class="stats-row">
+            <div class="stat-pill">
+              <span class="stat-label">STROKES</span>
+              <span id="hud-strokes" class="stat-value">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">PAR</span>
+              <span id="hud-par" class="stat-value">5</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">STARS</span>
+              <span id="hud-stars" class="stat-value">0 / 3</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">TIME</span>
+              <span id="hud-timer" class="stat-value tabular">0:00.0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-mute-hud" class="icon-btn" title="Toggle Sound (M)">
+            <span id="mute-icon-hud">🔊</span>
+            <span class="btn-tag">M</span>
+          </button>
+          <button id="btn-pause" class="icon-btn" title="Pause Game (Esc)">
+            <span>⏸</span>
+            <span class="btn-tag">Esc</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="toast-banner" class="toast-banner hidden"></div>
+
+      <div class="hud-bottom">
+        <div id="power-panel" class="power-panel hidden">
+          <div class="power-header">
+            <span>SHOT POWER</span>
+            <span id="power-pct">0%</span>
+          </div>
+          <div class="power-track">
+            <div id="power-fill" class="power-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="main-menu" class="overlay-screen">
+      <div class="menu-panel glass-panel">
+        <h1 class="game-title" aria-label="Twilight Putt">
+          <span class="title-twilight">TWILIGHT</span>
+          <span class="title-putt">PUTT</span>
+        </h1>
+        <p class="game-subtitle">mini golf</p>
+
+        <div class="menu-buttons">
+          <button id="btn-play" class="btn btn-primary">Play Course</button>
+          <button id="btn-how-to-play" class="btn btn-secondary">Controls &amp; Tips</button>
+        </div>
+
+        <div id="controls-drawer" class="controls-drawer hidden">
+          <div class="control-item">
+            <kbd>Mouse Mode</kbd>
+            <span>Drag ball to putt · Drag elsewhere to look · Scroll zoom</span>
+          </div>
+          <div class="control-item">
+            <kbd>Keyboard Mode</kbd>
+            <span>W A S D / Arrows to aim · Hold Space to putt</span>
+          </div>
+          <div class="control-item">
+            <kbd>C</kbd>
+            <span>Aerial course overview</span>
+          </div>
+          <div class="control-item">
+            <kbd>Esc / P</kbd>
+            <span>Pause menu (switch Mouse / Keyboard)</span>
+          </div>
+        </div>
+
+        <div class="menu-footer-toggles">
+          <button id="btn-menu-sound" class="chip-btn">Sound: On</button>
+          <button id="btn-menu-shadows" class="chip-btn">Shadows: High</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECT CAROUSEL SCREEN -->
+    <div id="level-select-screen" class="overlay-screen hidden">
+      <div class="carousel-shell glass-panel">
+        <div class="carousel-header">
+          <button id="btn-carousel-back" class="chip-btn">← Main Menu</button>
+          <h2 class="carousel-title">Select a Hole</h2>
+          <div class="carousel-nav-btns">
+            <button id="btn-scroll-left" class="icon-btn compact-nav" aria-label="Scroll Left">‹</button>
+            <button id="btn-scroll-right" class="icon-btn compact-nav" aria-label="Scroll Right">›</button>
+          </div>
+        </div>
+
+        <div id="level-carousel" class="level-carousel" role="list"></div>
+      </div>
+    </div>
+
+    <!-- LEVEL DETAIL SPLIT WINDOW -->
+    <div id="level-detail-screen" class="overlay-screen hidden">
+      <div class="detail-window glass-panel">
+        <div class="detail-left">
+          <div class="detail-thumb-frame">
+            <img id="detail-thumb" src="" alt="Level Preview" />
+          </div>
+          <button id="btn-detail-back" class="btn btn-ghost">← Back to Holes</button>
+        </div>
+
+        <div class="detail-right">
+          <div class="detail-header">
+            <span id="detail-hole-meta" class="detail-meta">HOLE 1 · PAR 5</span>
+            <h2 id="detail-title" class="detail-title">Twisted Skyway</h2>
+          </div>
+
+          <div class="leaderboard-box">
+            <div class="leaderboard-heading">Fastest 3★ Runs</div>
+            <div id="detail-leaderboard" class="leaderboard-list"></div>
+          </div>
+
+          <button id="btn-detail-play" class="btn btn-primary">Play Hole</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="pause-menu" class="overlay-screen hidden">
+      <div class="menu-panel glass-panel compact-panel">
+        <div class="badge">GAME PAUSED</div>
+        <h2 class="panel-heading">Take a Breather</h2>
+
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn btn-primary">Resume Game</button>
+          <button id="btn-restart" class="btn btn-secondary">Restart Hole</button>
+          <button id="btn-levels-from-pause" class="btn btn-secondary">Change Hole</button>
+          <button id="btn-main-menu-from-pause" class="btn btn-ghost">Main Menu</button>
+        </div>
+
+        <div class="settings-box">
+          <div class="playstyle-label">Control Style</div>
+          <div class="playstyle-grid" role="radiogroup" aria-label="Control Style">
+            <button id="btn-mode-mouse" class="playstyle-card active" type="button" data-mode="mouse">
+              <svg class="playstyle-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect x="14" y="6" width="20" height="36" rx="10" stroke="currentColor" stroke-width="2.6" />
+                <line x1="24" y1="6" x2="24" y2="21" stroke="currentColor" stroke-width="2.2" />
+                <line x1="14" y1="21" x2="34" y2="21" stroke="currentColor" stroke-width="2.2" />
+                <rect x="22.3" y="10.5" width="3.4" height="6.5" rx="1.7" fill="currentColor" />
+              </svg>
+              <span class="playstyle-name">Mouse</span>
+              <span class="playstyle-desc">Click &amp; drag</span>
+            </button>
+
+            <button id="btn-mode-keyboard" class="playstyle-card" type="button" data-mode="keyboard">
+              <svg class="playstyle-svg" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+                <!-- W key -->
+                <rect x="24" y="6" width="16" height="16" rx="3.5" stroke="currentColor" stroke-width="2.2" />
+                <text x="32" y="17.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">W</text>
+                <!-- A key -->
+                <rect x="6" y="25" width="16" height="16" rx="3.5" stroke="currentColor" stroke-width="2.2" />
+                <text x="14" y="36.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">A</text>
+                <!-- S key -->
+                <rect x="24" y="25" width="16" height="16" rx="3.5" stroke="currentColor" stroke-width="2.2" />
+                <text x="32" y="36.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">S</text>
+                <!-- D key -->
+                <rect x="42" y="25" width="16" height="16" rx="3.5" stroke="currentColor" stroke-width="2.2" />
+                <text x="50" y="36.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">D</text>
+              </svg>
+              <span class="playstyle-name">Keyboard</span>
+              <span class="playstyle-desc">WASD &amp; Space</span>
+            </button>
+          </div>
+
+          <label class="setting-row">
+            <span>Camera Sensitivity</span>
+            <input id="slider-sensitivity" type="range" min="0.4" max="2.0" step="0.1" value="1.0" />
+          </label>
+          <div class="menu-footer-toggles">
+            <button id="btn-pause-sound" class="chip-btn">Sound: On</button>
+            <button id="btn-pause-shadows" class="chip-btn">Shadows: High</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOLE COMPLETE SCREEN -->
+    <div id="complete-menu" class="overlay-screen hidden">
+      <div class="menu-panel glass-panel compact-panel">
+        <div id="complete-rating-badge" class="badge">NICE PUTT!</div>
+        <h2 id="complete-headline" class="panel-heading">Hole Complete!</h2>
+
+        <div class="score-grid four-col">
+          <div class="score-box">
+            <span class="stat-label">STROKES</span>
+            <strong id="final-strokes">0</strong>
+          </div>
+          <div class="score-box">
+            <span class="stat-label">PAR</span>
+            <strong id="final-par">5</strong>
+          </div>
+          <div class="score-box">
+            <span class="stat-label">TIME</span>
+            <strong id="final-time" class="tabular">0:00.0</strong>
+          </div>
+          <div class="score-box">
+            <span class="stat-label">BEST</span>
+            <strong id="final-best">—</strong>
+          </div>
+        </div>
+
+        <div id="final-stars-row" class="final-stars-row">☆ ☆ ☆</div>
+        <p id="complete-lb-note" class="complete-lb-note"></p>
+
+        <div class="menu-buttons">
+          <button id="btn-next-level" class="btn btn-primary">Next Hole</button>
+          <button id="btn-play-again" class="btn btn-secondary">Replay Hole</button>
+          <button id="btn-levels-from-complete" class="btn btn-secondary">All Holes</button>
+          <button id="btn-main-menu-from-complete" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
